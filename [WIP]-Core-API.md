@@ -36,8 +36,15 @@ Preparing the emulator only takes one step, `.config()`. This will configure the
 // We are using terenary statements to return our true (1) or false (0) values
 
 this.wasmInstance.exports.config(
-  enableBootRom ? 1: 0,
-
+  enableBootRom ? 1: 0, // If you plan to load a boot rom, and handle unloading it
+  preferGbc ? 1 : 0, // Some Gameboy Games allow both Gameboy and Gameboy Color. Set to 1 if you want to play these games in color. Set to 0 to play these games without
+  this.audioBatchProcessing ? 1 : 0,
+  this.graphicsBatchProcessing ? 1 : 0,
+  this.timersBatchProcessing ? 1 : 0,
+  this.graphicsDisableScanlineRendering ? 1 : 0,
+  this.audioAccumulateSamples ? 1 : 0,
+  this.tileRendering ? 1 : 0,
+  this.tileCaching ? 1 : 0
 )
 
 ```
