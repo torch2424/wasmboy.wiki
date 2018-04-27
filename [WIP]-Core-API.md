@@ -1,6 +1,6 @@
 # WasmBoy Core API
 
-This API Design is inspired by libraries such as [libretro](https://www.libretro.com/index.php/develop/), [AngularJS][https://angularjs.org/], and [MongoDB for NodeJs](https://www.npmjs.com/package/mongodb).
+This API Design is inspired by libraries such as [libretro](https://www.libretro.com/index.php/develop/), [AngularJS](https://angularjs.org/), and [MongoDB for NodeJs](https://www.npmjs.com/package/mongodb).
 
 The Wasmboy Core API represents the [`exports`](https://developer.mozilla.org/en-US/docs/WebAssembly/Exported_functions) object of a wasm instance. This API Doc is useful for implementing your own JS library (see the lib API), or using the core as an application outside of the context of Javascript, [such as wasmboy-rs](https://github.com/CryZe/wasmboy-rs).
 
