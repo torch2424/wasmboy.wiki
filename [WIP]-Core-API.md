@@ -4,8 +4,9 @@ This API Design is inspired by libraries such as [libretro](https://www.libretro
 
 The Wasmboy Core API represents the [`exports`](https://developer.mozilla.org/en-US/docs/WebAssembly/Exported_functions) object of a wasm instance. This API Doc is useful for implementing your own JS library (see the lib API), or using the core as an application outside of the context of Javascript, [such as wasmboy-rs](https://github.com/CryZe/wasmboy-rs).
 
+For an active implementation of the core as a lib, can be found [in the lib/ directory of the project](https://github.com/torch2424/wasmBoy/tree/master/lib)
 
-## Quick Start
+## Getting Started
 
 Here as a quick example of using the core, and how this would work out in the context of Javascript.
 
@@ -28,7 +29,7 @@ WebAssembly.instantiate(binary, {}).then((instantiatedWasm) => {
 });
 ```
 
-Now that we have our instantiated wasm, and it's memory, we should load in a game (ROM)! As we said before, we represented our memory as bytes (unsigned, 8 bit), and that is how we should load in the file. The instance exports many constant variables, describing its memory layout. Using `exports.CARTRIDGE_ROM_LOCATION`, we are going to find where we need to load our rom, and fill the designated section of memory.
+Now that we have our instantiated wasm, and it's memory, we should load in a game (ROM)! As we said before, we represented our memory as bytes (unsigned, 8 bit), and that is how we should load in the file. The instance exports many constant variables, describing its memory layout. Using `exports.CARTRIDGE_ROM_LOCATION`, we are going to find where we need to load our rom, and fill the designated section of memory. Similar to inserting a cartridge 💾. If you would also like to enabled running the gameboy boot ROM in the next step, follow this same process with your boot rom file, and using `exports.BOOT_ROM_LOCATION`.
 
 ```javascript
 // Assume we bound the 'instance' variable to this. Meaning this.wasmInstance = instantiatedWasm.instance.
@@ -36,12 +37,12 @@ Now that we have our instantiated wasm, and it's memory, we should load in a gam
 
 // Pretend we got an Array Buffer using the File Reader API
 // https://developer.mozilla.org/en-US/docs/Web/API/File/Using_files_from_web_applications
-const gameRomFileAsArrayBuffer = 
+const gameRomFileAsArrayBuffer = fileAsArrayBuffer;
 
 // Load the game data into actual memory
-for(let i = 0; i < gameBytes.length; i++) {
-  if (gameBytes[i]) {
-    this.wasmByteMemory[WASMBOY_GAME_BYTES_LOCATION + i] = gameBytes[i];
+for(let i = 0; i < gameRomFileAsArrayBuffer.length; i++) {
+  if (gameRomFileAsArrayBuffer[i]) {
+    this.wasmByteMemory[this.wasmInstance.exports.CARTRIDGE_ROM_LOCATION + i] = gameRomFileAsArrayBuffer[i];
   }
 }
 
@@ -54,8 +55,14 @@ Next, Preparing the emulator only takes one step, `.config()`. This will configu
 // Assume we bound the 'instance' variable to this. Meaning this.wasmInstance = instantiatedWasm.instance.
 // We are using terenary statements to return our true (1) or false (0) values
 
+// We are going to set enableBootmRom to false, simply because we did not in the previous step of the quick start
+// Enable this if you did place the boot ROM bytes in the BOOT_ROM_LOCATION.
+const enabledBootRom = false;
+
+// Assume all other variables were configured to your liking.
+
 this.wasmInstance.exports.config(
-  enableBootRom ? 1: 0, // If you plan to load a boot rom, and handle unloading it
+  enableBootRom ? 1 : 0, // If you plan to load a boot rom, and handle unloading it
   preferGbc ? 1 : 0, // Some Gameboy Games allow both Gameboy and Gameboy Color. Set to 1 if you want to play these games in color. Set to 0 to play these games without
   audioBatchProcessing ? 1 : 0, // See https://github.com/torch2424/wasmBoy/blob/master/test/performance/results.md
   this.graphicsBatchProcessing ? 1 : 0, // See https://github.com/torch2424/wasmBoy/blob/master/test/performance/results.md
@@ -67,4 +74,42 @@ this.wasmInstance.exports.config(
 )
 ```
 
-Now that are emulator is configured and ready
+Now that are emulator has a ROM loaded, and it is configured for the current settings, we can start running the game! The core runs frame-by-frame. Meaning, We will continually run the following steps:
+
+1. Check if we are running too fast, if we should wait for Audio Latency
+2. Ask the core to run a frame, and check it's response.
+3. Update our means of outputting Graphics.
+4. Update our means of outputting Audio.
+5. Go Back to Step 1. ♻️
+
+Step 1 involves the exported functions: `getNumberOfSamplesInAudioBuffer()` and `resetAudioBuffer()`. Since the core can output samples faster than the audio can play, you will probably want to manage your latency, and not run a few frames to allow your audio output to catch up with the core. Step 2 involves the exported functions: `executeFrame()`. executeFrame will return an integer, where the integer value represents the current status of the emulator. `-1` represents there was an error in the core, all execution should stop, and be investigated in the debugger. `0` represents the frame executed successfully, no further action is required.
+
+For this example, we will use [setInterval](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/setInterval) at 16ms (1000ms / 16ms = 60fps), but you may want to implement more similar to a [guide by MDN on implementing web games](https://developer.mozilla.org/en-US/docs/Games/Anatomy).
+
+
+```javascript
+
+setInterval(() => {
+
+  // Check if we are too far ahead our audio
+  // Pretend we don't want more than 6000 samples in the buffer at a time
+  // See the WasmBoy 'lib' for a complete example
+  if (this.wasmInstance.exports.getNumberOfSamplesInAudioBuffer() > 6000) {
+    return;
+  }
+
+  // Assume we bound the 'instance' variable to this. Meaning this.wasmInstance = instantiatedWasm.instance.
+  const response = this.wasmInstance.exports.executeFrame();
+
+  if (response > 0) {
+    // See Below for Update Graphics
+    updateGraphics()
+
+    // See Below for Play Audio
+    playAudio()
+  } else {
+    // Stop All Execution
+    throw new Error('WasmBoy Core Error!');
+  }
+}, 16);
+```
