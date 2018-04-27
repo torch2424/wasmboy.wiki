@@ -1,5 +1,7 @@
 # WasmBoy Core API
 
+[Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0)
+
 This API Design is inspired by libraries such as [libretro](https://www.libretro.com/index.php/develop/), [AngularJS](https://angularjs.org/), and [MongoDB for NodeJs](https://www.npmjs.com/package/mongodb). And the act of grabbing a gameboy, putting in the cartridge, and flipping the power switch 😊.
 
 The Wasmboy Core API represents the [`exports`](https://developer.mozilla.org/en-US/docs/WebAssembly/Exported_functions) object of a wasm instance. This API Doc is useful for implementing your own JS library (see the lib API), or using the core as an application outside of the context of Javascript, [such as wasmboy-rs](https://github.com/CryZe/wasmboy-rs).
@@ -29,7 +31,7 @@ WebAssembly.instantiate(binary, {}).then((instantiatedWasm) => {
 });
 ```
 
-Now that we have our instantiated wasm, and it's memory, we should load in a game (ROM)! As we said before, we represented our memory as bytes (unsigned, 8 bit), and that is how we should load in the file. The instance exports many constant variables, describing its memory layout. Using `exports.CARTRIDGE_ROM_LOCATION`, we are going to find where we need to load our rom, and fill the designated section of memory. Similar to inserting a cartridge 💾. If you would also like to enabled running the gameboy boot ROM in the next step, follow this same process with your boot rom file, and using `exports.BOOT_ROM_LOCATION`.
+Now that we have our instantiated wasm, and it's memory, we should load in a game (ROM)! As we said before, we represented our memory as bytes (unsigned, 8 bit), and that is how we should load in the file. The instance exports many constant variables, describing its memory layout. Using `exports.CARTRIDGE_ROM_LOCATION`, we are going to find where we need to load our rom, and fill the designated section of memory. Similar to inserting a cartridge 💾. If you would also like to enabled running the gameboy boot ROM in the next step, follow this same process with your boot rom file, and using `exports.BOOT_ROM_LOCATION`. If you know about Gameboy hardware, you know that the Boot Rom is replaced in memory by the gameboy once the program counter hits '0x100', this is handled for you by the core memory map implementation.
 
 ```javascript
 // Assume we bound the 'instance' variable to this. Meaning this.wasmInstance = instantiatedWasm.instance.
@@ -103,13 +105,26 @@ setInterval(() => {
 
   if (response > 0) {
     // See Below for Update Graphics
-    updateGraphics()
+    renderGraphics()
 
     // See Below for Play Audio
     playAudio()
+
+    // See Below for Set Joypad Input
+    setJoypadInput()
   } else {
     // Stop All Execution
     throw new Error('WasmBoy Core Error!');
   }
 }, 16);
 ```
+
+Now that the core is running, we need to represent its output! We'll start with our graphics, which expands upon the `renderGraphics()` function mentioned above.
+
+Also, we need to represent our core audio. This expands upon the `playAudio()` function mentioned above.
+
+Awesome! We finally got the core running, with graphical and audio output! But how do we control the game?
+
+You now have a working library for the WasmBoy core! Congrats! Thanks for going on this Journey with me 🙏Lastly, you may want to reset, or load new games! First, clear the memory by writing zeros over the entire WasmBoy memory. And then simply re-do all the steps mentioned in this "Getting Started". 
+
+**Bonus:** Save States can be done by backing up the memory specified by WASMBOY_STATE_LOCATION and WASMBOY_STATE_SIZE, and WASMBOY_GBC_PALETTE_LOCATION and WASMBOY_GBC_PALETTE_SIZE. Loading the state is done by instantiating the module, loading the game, configuring, and then loading these sections of memory back into the emulator, and continuing as usual. Save States are per ROM. I identify ROMs using the [cartridge header](http://gbdev.gg8.se/wiki/articles/The_Cartridge_Header), though doing something like making SHA1 hashes of the rom would also work. See the [memory.js of the lib](https://github.com/torch2424/wasmBoy/blob/master/lib/memory/memory.js) for a save state implementation
