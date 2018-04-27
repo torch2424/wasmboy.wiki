@@ -119,7 +119,9 @@ setInterval(() => {
 }, 16);
 ```
 
-Now that the core is running, we need to represent its output! We'll start with our graphics, which expands upon the `renderGraphics()` function mentioned above.
+Now that the core is running, we need to represent its output! We'll start with our graphics, which expands upon the `renderGraphics()` function mentioned above. The core outputs the original gameboy width and height (160x144). Where each pixel is represented in 3 bytes (Red, Green, Blue). This is organized in a 2D array (x, y), but since the memory is 1 dimensional, it represents the 2d array in as a 1d array. For Example, pixel 0,0 is at `exports.FRAME_OUTPUT_LOCATION`. pixel 1, 0 is at `exports.FRAME_OUTPUT_LOCATION + 3`. pixel 0,1 is at `exports.FRAME_OUTPUT_LOCATION + (160 * 3)`. I use the following function to find t
+
+P.S If you are interested in outputting things such as Tile Data in memory and the entire 256x256 background map, see the [Preact Components in the WasmBoy Debugger](https://github.com/torch2424/wasmBoy/tree/master/debugger/wasmboyDebugger)
 
 Also, we need to represent our core audio. This expands upon the `playAudio()` function mentioned above.
 
