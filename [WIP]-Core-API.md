@@ -8,7 +8,7 @@ The Wasmboy Core API represents the [`exports`](https://developer.mozilla.org/en
 
 For an active implementation of the core as a lib, can be found [in the lib/ directory of the project](https://github.com/torch2424/wasmBoy/tree/master/lib)
 
-## Getting Started
+# Getting Started
 
 Here as a quick example of using the core, and how this would work out in the context of Javascript.
 
@@ -131,10 +131,93 @@ Now that we know how to grab every pixel in memory, we can finally output this t
 
 P.S If you are interested in outputting things such as Tile Data in memory and the entire 256x256 background map, see the [Preact Components in the WasmBoy Debugger](https://github.com/torch2424/wasmBoy/tree/master/debugger/wasmboyDebugger)
 
-Also, we need to represent our core audio. This expands upon the `playAudio()` function mentioned above. The core will output raw PCM samples as unsigned bytes to the `AUDIO_BUFFER_LOCATION`. So in the context of [AudioBuffers in the Web](https://developer.mozilla.org/en-US/docs/Web/API/AudioBuffer), the unsigned byte values of: 255 would represent `1.0`, 0 would represent `-1.0`, and 128 would represent `0.0`. However, each sample has a left and right channel. So for example, the first sample would be located at `AUDIO_BUFFER_LOCATION + 0` and `AUDIO_BUFFER_LOCATION + 1`, the second sample would be located at `AUDIO_BUFFER_LOCATION + 2` and `AUDIO_BUFFER_LOCATION + 3`, and so on... The buffer gets filled as frames are executed, and the current size of the buffer is returned by `exports.getNumberOfSamplesInAudioBuffer()`. After you grab the samples and play them, you must clear the buffer with `exports.clearAudioBuffer()`. After clearing the buffer, the number of samples in buffer is reset to 0, and the old samples will be overwritten. Please see the [audio implementation in the JS lib](https://github.com/torch2424/wasmBoy/blob/master/lib/audio/audio.js) for how this is done in the context of javascript
+Also, we need to represent our core audio. This expands upon the `playAudio()` function mentioned above. The core will output raw PCM samples as unsigned bytes to the `AUDIO_BUFFER_LOCATION`. So in the context of [AudioBuffers in the Web](https://developer.mozilla.org/en-US/docs/Web/API/AudioBuffer), the unsigned byte values of: 255 would represent `1.0`, 0 would represent `-1.0`, and 128 would represent `0.0`. However, each sample has a left and right channel. So for example, the first sample would be located at `AUDIO_BUFFER_LOCATION + 0` and `AUDIO_BUFFER_LOCATION + 1`, the second sample would be located at `AUDIO_BUFFER_LOCATION + 2` and `AUDIO_BUFFER_LOCATION + 3`, and so on... This means that, if getNumberOfSamplesInAudioBuffer() returns 1, it means that you would need to extract both `AUDIO_BUFFER_LOCATION + 0` and `AUDIO_BUFFER_LOCATION + 1`. The buffer gets filled as frames are executed, and the current size of the buffer is returned by `exports.getNumberOfSamplesInAudioBuffer()`. After you grab the samples and play them, you must clear the buffer with `exports.clearAudioBuffer()`. After clearing the buffer, the number of samples in buffer is reset to 0, and the old samples will be overwritten. Please see the [audio implementation in the JS lib](https://github.com/torch2424/wasmBoy/blob/master/lib/audio/audio.js) for how this is done in the context of javascript.
 
-Awesome! We finally got the core running, with graphical and audio output! But how do we control the game? This expands upon the `setJoypadInput()` function mentioned above. Passing the state of the gameboy controller is done with the exported function `setControllerState()`. For a full example of passing input to the wasmboy core see [the JS lib controller implementation](https://github.com/torch2424/wasmBoy/blob/master/lib/controller/controller.js).
+Awesome! We finally got the core running, with graphical and audio output! But how do we control the game? This expands upon the `setJoypadInput()` function mentioned above. Passing the state of the gameboy controller is done with the exported function `setJoypadState()`. For a full example of passing input to the wasmboy core see [the JS lib controller implementation](https://github.com/torch2424/wasmBoy/blob/master/lib/controller/controller.js). Each button state (Up, Down, A, B, etc..) takes in a value of `1` for that it is currently being pressed, or `0` for if it is not pressed. Here is an example using booleans in the context of ternary statements, to set our joypad state:
+
+```javascript
+
+// Assume we bound the 'instance' variable to this. Meaning this.wasmInstance = instantiatedWasm.instance.
+
+this.wasmInstance.exports.setJoypadState(
+  controllerState.UP ? 1 : 0,
+  controllerState.RIGHT ? 1 : 0,
+  controllerState.DOWN ? 1 : 0,
+  controllerState.LEFT ? 1 : 0,
+  controllerState.A ? 1 : 0,
+  controllerState.B ? 1 : 0,
+  controllerState.SELECT ? 1 : 0,
+  controllerState.START ? 1 : 0
+);
+```
 
 You now have a working library for the WasmBoy core! Congrats! Thanks for going on this Journey with me 🙏Lastly, you may want to reset, or load new games! First, clear the memory by writing zeros over the entire WasmBoy memory. And then simply re-do all the steps mentioned in this "Getting Started". 
 
-**Bonus:** Save States can be done by backing up the memory specified by `WASMBOY_STATE_LOCATION` and `WASMBOY_STATE_SIZE`, `CARTRIDGE_RAM_LOCATION` and `CARTRIDGE_RAM_SIZE`, and `WASMBOY_GBC_PALETTE_LOCATION` and `WASMBOY_GBC_PALETTE_SIZE`. Loading the state is done by instantiating the module, loading the game, configuring, and then loading these sections of memory back into the emulator, and continuing as usual. Save States are per ROM. I identify ROMs using the [cartridge header](http://gbdev.gg8.se/wiki/articles/The_Cartridge_Header), though doing something like making SHA1 hashes of the rom would also work. See the [memory.js of the lib](https://github.com/torch2424/wasmBoy/blob/master/lib/memory/memory.js) for a save state implementation
+**Bonus:** Save States can be done by backing up the memory specified by `WASMBOY_STATE_LOCATION` and `WASMBOY_STATE_SIZE`, `CARTRIDGE_RAM_LOCATION` and `CARTRIDGE_RAM_SIZE`, and `WASMBOY_GBC_PALETTE_LOCATION` and `WASMBOY_GBC_PALETTE_SIZE`. Loading the state is done by instantiating the module, loading the game, configuring, and then loading these sections of memory back into the emulator, and continuing as usual. Save States are per ROM. I identify ROMs using the [cartridge header](http://gbdev.gg8.se/wiki/articles/The_Cartridge_Header), though doing something like making SHA1 hashes of the rom would also work. See the [memory.js of the lib](https://github.com/torch2424/wasmBoy/blob/master/lib/memory/memory.js) for a save state implementation.
+
+# Complete API
+
+## Functions
+
+### config
+
+```
+config(
+  enableBootRom: i32 = 0,
+  preferGbc: i32 = 1,
+  audioBatchProcessing: i32 = 0,
+  graphicsBatchProcessing: i32 = 0,
+  timersBatchProcessing: i32 = 0,
+  graphicsDisableScanlineRendering: i32 = 0,
+  audioAccumulateSamples: i32 = 0,
+  tileRendering: i32 = 0,
+  tileCaching: i32 = 0
+): void
+```
+
+This function takes in i32 as booleans, where 1 represents true, 0 represents false. This will configure the core to the passed in configuration, and reset the emulator state. This should be used when initially using the core, when something in the configuration should change, or when you need to reset the emulator. In the case of resetting, we suggest passing in the previous configuration, or else the configuration will be cleared back to the default. **This function must be called before using the core**.
+
+### executeFrame
+
+```
+executeFrame(): i32
+```
+
+This function has no input, but returns an integer that represents a response code. The response codes are:
+
+* `-1` - The core has broken. The core incorrectly emulated the game and encountered an error. The use should be notified, and it would be advised to open an issue on WasmBoy for the game with the error.
+
+* `0` - The frame was executed correctly! Audio, Graphics, and Controller input should be updated before the next frame is executed.
+
+### getNumberOfSamplesInAudioBuffer
+
+```
+getNumberOfSamplesInAudioBuffer(): i32
+```
+
+This function returns the number of samples in the audio buffer. These raw PCM audio samples should be passed to your means of outputting audio, and then cleared with `clearAudioBuffer()` so that new samples can be placed into the buffer. Each sample has a left and right channel. So for example, the first sample would be located at `AUDIO_BUFFER_LOCATION + 0` and `AUDIO_BUFFER_LOCATION + 1`, the second sample would be located at `AUDIO_BUFFER_LOCATION + 2` and `AUDIO_BUFFER_LOCATION + 3`, and so on... This means that, if getNumberOfSamplesInAudioBuffer() returns 1, it means that you would need to extract both `AUDIO_BUFFER_LOCATION + 0` and `AUDIO_BUFFER_LOCATION + 1`.
+
+### clearAudioBuffer
+
+```
+clearAudioBuffer(): void
+```
+
+This function simply resets the amount of samples in the audio buffer, so that `getNumberOfSamplesInAudioBuffer()` would return 0. The core will then overwrite any old samples, for the next time you grab samples from the buffer.
+
+### setJoypadState
+
+```
+setJoypadState(
+  controllerState.UP ? 1 : 0,
+  controllerState.RIGHT ? 1 : 0,
+  controllerState.DOWN ? 1 : 0,
+  controllerState.LEFT ? 1 : 0,
+  controllerState.A ? 1 : 0,
+  controllerState.B ? 1 : 0,
+  controllerState.SELECT ? 1 : 0,
+  controllerState.START ? 1 : 0
+): void
+```
+
+This function takes in `1` for pressed, and `0` for released, in the order described above, for each button on the gameboy Joypad. The state of the controller should be set in between frames to allow the user to control the currently running ROM.
