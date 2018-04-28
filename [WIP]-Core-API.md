@@ -84,7 +84,7 @@ Now that are emulator has a ROM loaded, and it is configured for the current set
 4. Update our means of outputting Audio.
 5. Go Back to Step 1. ♻️
 
-Step 1 involves the exported functions: `getNumberOfSamplesInAudioBuffer()` and `resetAudioBuffer()`. Since the core can output samples faster than the audio can play, you will probably want to manage your latency, and not run a few frames to allow your audio output to catch up with the core. Step 2 involves the exported functions: `executeFrame()`. executeFrame will return an integer, where the integer value represents the current status of the emulator. `-1` represents there was an error in the core, all execution should stop, and be investigated in the debugger. `0` represents the frame executed successfully, no further action is required.
+Step 1 involves the exported functions: `getNumberOfSamplesInAudioBuffer()` and `clearAudioBuffer()`. Since the core can output samples faster than the audio can play, you will probably want to manage your latency, and not run a few frames to allow your audio output to catch up with the core. Step 2 involves the exported functions: `executeFrame()`. executeFrame will return an integer, where the integer value represents the current status of the emulator. `-1` represents there was an error in the core, all execution should stop, and be investigated in the debugger. `0` represents the frame executed successfully, no further action is required.
 
 For this example, we will use [setInterval](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/setInterval) at 16ms (1000ms / 16ms = 60fps), but you may want to implement more similar to a [guide by MDN on implementing web games](https://developer.mozilla.org/en-US/docs/Games/Anatomy).
 
@@ -119,13 +119,21 @@ setInterval(() => {
 }, 16);
 ```
 
-Now that the core is running, we need to represent its output! We'll start with our graphics, which expands upon the `renderGraphics()` function mentioned above. The core outputs the original gameboy width and height (160x144). Where each pixel is represented in 3 bytes (Red, Green, Blue). This is organized in a 2D array (x, y), but since the memory is 1 dimensional, it represents the 2d array in as a 1d array. For Example, pixel 0,0 is at `exports.FRAME_OUTPUT_LOCATION`. pixel 1, 0 is at `exports.FRAME_OUTPUT_LOCATION + 3`. pixel 0,1 is at `exports.FRAME_OUTPUT_LOCATION + (160 * 3)`. I use the following function to find t
+Now that the core is running, we need to represent its output! We'll start with our graphics, which expands upon the `renderGraphics()` function mentioned above. The core outputs the original gameboy width and height (160x144). Where each pixel is represented in 3 bytes (Red, Green, Blue). This is organized in a 2D array (x, y), but since the memory is 1 dimensional, it represents the 2d array in as a 1d array. For Example, pixel 0,0 is at `exports.FRAME_OUTPUT_LOCATION`. pixel 1, 0 is at `exports.FRAME_OUTPUT_LOCATION + 3`. pixel 0,1 is at `exports.FRAME_OUTPUT_LOCATION + (160 * 3)`. I use the following function to find where each pixel is on the 160x144 map in memory:
+
+```javascript
+const getRgbPixelStart = (x, y) => {
+  this.wasmInstance.exports.FRAME_OUTPUT_LOCATION + (((y * 160) + x) * 3);
+}
+```
+
+Now that we know how to grab every pixel in memory, we can finally output this to our choice. For instance, in the [shared test functions](https://github.com/torch2424/wasmBoy/blob/master/test/common-test.js), I use the npm package [pngjs-image](https://www.npmjs.com/package/pngjs-image) to create a png (screenshot) of what is currently in the video memory.
 
 P.S If you are interested in outputting things such as Tile Data in memory and the entire 256x256 background map, see the [Preact Components in the WasmBoy Debugger](https://github.com/torch2424/wasmBoy/tree/master/debugger/wasmboyDebugger)
 
-Also, we need to represent our core audio. This expands upon the `playAudio()` function mentioned above.
+Also, we need to represent our core audio. This expands upon the `playAudio()` function mentioned above. The core will output raw PCM samples as unsigned bytes to the `AUDIO_BUFFER_LOCATION`. So in the context of [AudioBuffers in the Web](https://developer.mozilla.org/en-US/docs/Web/API/AudioBuffer), the unsigned byte values of: 255 would represent `1.0`, 0 would represent `-1.0`, and 128 would represent `0.0`. However, each sample has a left and right channel. So for example, the first sample would be located at `AUDIO_BUFFER_LOCATION + 0` and `AUDIO_BUFFER_LOCATION + 1`, the second sample would be located at `AUDIO_BUFFER_LOCATION + 2` and `AUDIO_BUFFER_LOCATION + 3`, and so on... The buffer gets filled as frames are executed, and the current size of the buffer is returned by `exports.getNumberOfSamplesInAudioBuffer()`. After you grab the samples and play them, you must clear the buffer with `exports.clearAudioBuffer()`. After clearing the buffer, the number of samples in buffer is reset to 0, and the old samples will be overwritten. Please see the [audio implementation in the JS lib](https://github.com/torch2424/wasmBoy/blob/master/lib/audio/audio.js) for how this is done in the context of javascript
 
-Awesome! We finally got the core running, with graphical and audio output! But how do we control the game?
+Awesome! We finally got the core running, with graphical and audio output! But how do we control the game? This expands upon the `setJoypadInput()` function mentioned above. Passing the state of the gameboy controller is done with the exported function `setControllerState()`. For a full example of passing input to the wasmboy core see [the JS lib controller implementation](https://github.com/torch2424/wasmBoy/blob/master/lib/controller/controller.js).
 
 You now have a working library for the WasmBoy core! Congrats! Thanks for going on this Journey with me 🙏Lastly, you may want to reset, or load new games! First, clear the memory by writing zeros over the entire WasmBoy memory. And then simply re-do all the steps mentioned in this "Getting Started". 
 
