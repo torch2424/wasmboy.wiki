@@ -8,7 +8,9 @@ This API Design is inspired by libraries such as [libretro](https://www.libretro
 
 The Wasmboy Core API represents the [`exports`](https://developer.mozilla.org/en-US/docs/WebAssembly/Exported_functions) object of a wasm instance. This API Doc is useful for implementing your own JS library (see the lib API), or using the core as an application outside of the context of Javascript, [such as wasmboy-rs](https://github.com/CryZe/wasmboy-rs).
 
-For an active implementation of the core as a lib, can be found [in the lib/ directory of the project](https://github.com/torch2424/wasmBoy/tree/master/lib)
+For an active implementation of the core as a lib, can be found [in the lib/ directory of the project](https://github.com/torch2424/wasmBoy/tree/master/lib).
+
+Lastly, the core [currently supports up to MBC5 ROMs](http://gbdev.gg8.se/wiki/articles/Memory_Bank_Controllers). Which should emulate most Gameboy games.
 
 # Getting Started
 
@@ -121,11 +123,11 @@ setInterval(() => {
 }, 16);
 ```
 
-Now that the core is running, we need to represent its output! We'll start with our graphics, which expands upon the `renderGraphics()` function mentioned above. The core outputs the original gameboy width and height (160x144). Where each pixel is represented in 3 bytes (Red, Green, Blue). This is organized in a 2D array (x, y), but since the memory is 1 dimensional, it represents the 2d array in as a 1d array. For Example, pixel 0,0 is at `exports.FRAME_OUTPUT_LOCATION`. pixel 1, 0 is at `exports.FRAME_OUTPUT_LOCATION + 3`. pixel 0,1 is at `exports.FRAME_OUTPUT_LOCATION + (160 * 3)`. I use the following function to find where each pixel is on the 160x144 map in memory:
+Now that the core is running, we need to represent its output! We'll start with our graphics, which expands upon the `renderGraphics()` function mentioned above. The core outputs the original gameboy width and height (160x144). Where each pixel is represented in 3 bytes (Red, Green, Blue). This is organized in a 2D array (x, y), but since the memory is 1 dimensional, it represents the 2d array in as a 1d array. For Example, pixel 0,0 is at `exports.FRAME_LOCATION`. pixel 1, 0 is at `exports.FRAME_LOCATION + 3`. pixel 0,1 is at `exports.FRAME_LOCATION + (160 * 3)`. I use the following function to find where each pixel is on the 160x144 map in memory:
 
 ```javascript
 const getRgbPixelStart = (x, y) => {
-  this.wasmInstance.exports.FRAME_OUTPUT_LOCATION + (((y * 160) + x) * 3);
+  this.wasmInstance.exports.FRAME_LOCATION + (((y * 160) + x) * 3);
 }
 ```
 
@@ -163,7 +165,7 @@ This represents the complete API for the core, and includes all the individual p
 
 ## Functions
 
-These are the functions used to implement a library on top of the core for standard usage.
+These are the functions used to implement a library on top of the core for standard usage. **Note:** Other functions used for debugging purposes. such as `getProgramCounter()` will be documented in the future, but the plan is to consolidate these into a single file that can be referenced 😄 .
 
 ### config
 
@@ -238,10 +240,30 @@ These are the constants that represent the size and location of every partition 
 
 * `WASMBOY_STATE_X` - In order to provide save states, we need to be able to store the values of some internal values of the emulator. Therefore, this section of memory is used for that.
 
-* `GAMEBOY_INTERNAL_MEMORY_X` - After the cartridge memory locations, the gameboy has memory mappings for video, audio, echo, etc.. This represents that memory, though the individual section are represented as well, below.
+* `GAMEBOY_INTERNAL_MEMORY_X` - After the cartridge memory locations, the gameboy has memory mappings for video, audio, echo, etc.. This represents that memory, though the individual section are represented as well below. Also, please note, the only exception is that the cartridge ram is **NOT** represented in this memory, and has it's own section in the memory map. It may help to see [the actual gameboy memory map](http://gameboy.mongenel.com/dmg/asmmemmap.html) for reference.
 
 * `VIDEO_RAM_X` - This represents both banks of the video ram for the Gameboy.
 
-* `WORK_RAM_X` - This represents all banks for the Gameboy.
+* `WORK_RAM_X` - This represents all banks for the work ram of the Gameboy.
 
-* 
+* `OTHER_GAMEBOY_INTERNAL_MEMORY` - This is the other Gameboy internal memory that is not the video or work ram.
+
+* `VIDEO_OUTPUT_X` - This represents all sections of memory that involve the output of frames, internal sections of memory for the core to store things, debugging output for tile data, etc.. as RGB 2d arrays. With the exeception of the Gameboy Color palettes, and the priority map.
+
+* `GBC_PALETTE_X` - This is where the Gameboy Color palettes are stored for the core to add color to Gameboy tiles. This will most likely not be used by any libraries.
+
+* `BG_PRIORITY_MAP_X` - This is an internal section of memory used for Sprite / BG priority as we draw the individual layers of the frame output. This will most likely not be used by any libraries.
+
+* `FRAME_X` - This is the RGB representation of the current 160x144 Frame of the Gameboy. This is overwrriten between calls to `executeFrame()`.
+
+* `BACKGROUND_MAP_X` - This is the current 256x256 background map that the Gameboy scrolls across. This should be used only for debuggers. See the [wasmboy debugger implementation](https://github.com/torch2424/wasmBoy/blob/master/debugger/wasmboyDebugger/wasmboyBackgroundMap/wasmboyBackgroundMap.js)
+
+* `TILE_DATA_X` - This is the current tiledata for the gameboy. See the [wasmboy debugger implementation](https://github.com/torch2424/wasmBoy/blob/master/debugger/wasmboyDebugger/wasmboyTileData/wasmboyTileData.js)
+
+* `OAM_TILES_X` - This is the current OAM Tiles (sprites) that are being shown on the display at the time, organized by 0 top 40. These assume 8x16 tiles, where if the game is 8x8, the bottom tile will simply be empty.
+
+* `AUDIO_BUFFER_X` - This is where the raw PCM samples are stored for audio output.
+
+* `CARTRIDGE_RAM_X` - This is where the Cartridge RAM banks are stored and mapped for the core. To emulate in game saves, this should be backed up before unloading the library 💾 .
+
+* `CARTRIDGE_ROM_X` - This is where the Cartridge ROM banks are stored and mapped for the core.
