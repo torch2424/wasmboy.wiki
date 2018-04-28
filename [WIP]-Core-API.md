@@ -2,6 +2,8 @@
 
 [Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0)
 
+**This is a WIP, the current Core / Lib does not implement this. This is a design doc on the final core that is planned to be implemented.**
+
 This API Design is inspired by libraries such as [libretro](https://www.libretro.com/index.php/develop/), [AngularJS](https://angularjs.org/), and [MongoDB for NodeJs](https://www.npmjs.com/package/mongodb). And the act of grabbing a gameboy, putting in the cartridge, and flipping the power switch 😊.
 
 The Wasmboy Core API represents the [`exports`](https://developer.mozilla.org/en-US/docs/WebAssembly/Exported_functions) object of a wasm instance. This API Doc is useful for implementing your own JS library (see the lib API), or using the core as an application outside of the context of Javascript, [such as wasmboy-rs](https://github.com/CryZe/wasmboy-rs).
