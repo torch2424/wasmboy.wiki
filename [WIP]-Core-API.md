@@ -1,6 +1,6 @@
 # WasmBoy Core API
 
-[Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0)
+[WasmBoy Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0)
 
 **This is a WIP, the current Core / Lib does not implement this. This is a design doc on the final core that is planned to be implemented.**
 
@@ -155,11 +155,15 @@ this.wasmInstance.exports.setJoypadState(
 
 You now have a working library for the WasmBoy core! Congrats! Thanks for going on this Journey with me 🙏Lastly, you may want to reset, or load new games! First, clear the memory by writing zeros over the entire WasmBoy memory. And then simply re-do all the steps mentioned in this "Getting Started". 
 
-**Bonus:** Save States can be done by backing up the memory specified by `WASMBOY_STATE_LOCATION` and `WASMBOY_STATE_SIZE`, `CARTRIDGE_RAM_LOCATION` and `CARTRIDGE_RAM_SIZE`, and `WASMBOY_GBC_PALETTE_LOCATION` and `WASMBOY_GBC_PALETTE_SIZE`. Loading the state is done by instantiating the module, loading the game, configuring, and then loading these sections of memory back into the emulator, and continuing as usual. Save States are per ROM. I identify ROMs using the [cartridge header](http://gbdev.gg8.se/wiki/articles/The_Cartridge_Header), though doing something like making SHA1 hashes of the rom would also work. See the [memory.js of the lib](https://github.com/torch2424/wasmBoy/blob/master/lib/memory/memory.js) for a save state implementation.
+**Bonus (Save States):** Save States can be done by calling the function `exports.saveState()`, and then backing up the memory specified by `WASMBOY_STATE_LOCATION` and `WASMBOY_STATE_SIZE`, `GAMEBOY_INTERNAL_MEMORY_LOCATION` and `GAMEBOY_INTERNAL_MEMORY_SIZE`, `CARTRIDGE_RAM_LOCATION` and `CARTRIDGE_RAM_SIZE`, and `GBC_PALETTE_LOCATION` and `GBC_PALETTE_SIZE`. Loading the state is done by instantiating the module, loading the game, configuring, and then loading these sections of memory back into the emulator, calling, `exports.loadState()` and continuing as usual. Save States are per ROM. I identify ROMs using the [cartridge header](http://gbdev.gg8.se/wiki/articles/The_Cartridge_Header), though doing something like making SHA1 hashes of the rom would also work. See the [memory.js of the lib](https://github.com/torch2424/wasmBoy/blob/master/lib/memory/memory.js) for a save state implementation in JS.
 
 # Complete API
 
+This represents the complete API for the core, and includes all the individual public facing exports.
+
 ## Functions
+
+These are the functions used to implement a library on top of the core for standard usage.
 
 ### config
 
@@ -223,3 +227,21 @@ setJoypadState(
 ```
 
 This function takes in `1` for pressed, and `0` for released, in the order described above, for each button on the gameboy Joypad. The state of the controller should be set in between frames to allow the user to control the currently running ROM.
+
+## Memory Constants
+
+These are the constants that represent the size and location of every partition of memory in the [WasmBoy Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0). Each exported memory map constant has a size and a location. And each exported memory map constants will be represented by `MEMORY_MAP_CONSTANT_NAME_X`. Where `MEMORY_MAP_CONSTANT_NAME_` is the name of the constant described below, and `X` represents the text `LOCATION` and `SIZE`, to return each respectively. For example, at this time or writing, the cartridge RAM is located at `0x0CFC00`, and has a size of `8MB` (`0x800000`). Therefore this is represented below by `CARTRIDGE_ROM_X`, where `CARTRIDGE_ROM_LOCATION` would return `0x0CFC00`, and `CARTRIDGE_ROM_SIZE` would return `0x800000`.
+
+* `WASMBOY_MEMORY_X` - The size and location of the entire WasmBoy memory map (location will most likely always be 0x0).
+
+* `ASSEMBLYSCRIPT_MEMORY_X` - (Assemblyscript uses a HEAP)[https://github.com/AssemblyScript/assemblyscript/wiki/Memory-Layout-&-Management] for things like strings and arrays. Therefore, we provide some memory for this.
+
+* `WASMBOY_STATE_X` - In order to provide save states, we need to be able to store the values of some internal values of the emulator. Therefore, this section of memory is used for that.
+
+* `GAMEBOY_INTERNAL_MEMORY_X` - After the cartridge memory locations, the gameboy has memory mappings for video, audio, echo, etc.. This represents that memory, though the individual section are represented as well, below.
+
+* `VIDEO_RAM_X` - This represents both banks of the video ram for the Gameboy.
+
+* `WORK_RAM_X` - This represents all banks for the Gameboy.
+
+* 
