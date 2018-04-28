@@ -230,6 +230,21 @@ setJoypadState(
 
 This function takes in `1` for pressed, and `0` for released, in the order described above, for each button on the gameboy Joypad. The state of the controller should be set in between frames to allow the user to control the currently running ROM.
 
+### saveState
+
+```
+saveState(): void
+```
+
+This function writes the state of internal in-memory WasmBoy variables to `WASMBOY_STATE_LOCATION`. This is used, in part with a few other steps, to performa save states of the core.
+
+### loadState
+
+```
+loadState(): void
+```
+This function loads the state written to `WASMBOY_STATE_LOCATION` to set the internal in-memory WasmBoy variables. This is used, in part with a few other steps, to perform a loading a state of the core.
+
 ## Memory Constants
 
 These are the constants that represent the size and location of every partition of memory in the [WasmBoy Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0). Each exported memory map constant has a size and a location. And each exported memory map constants will be represented by `MEMORY_MAP_CONSTANT_NAME_X`. Where `MEMORY_MAP_CONSTANT_NAME_` is the name of the constant described below, and `X` represents the text `LOCATION` and `SIZE`, to return each respectively. For example, at this time or writing, the cartridge RAM is located at `0x0CFC00`, and has a size of `8MB` (`0x800000`). Therefore this is represented below by `CARTRIDGE_ROM_X`, where `CARTRIDGE_ROM_LOCATION` would return `0x0CFC00`, and `CARTRIDGE_ROM_SIZE` would return `0x800000`.
