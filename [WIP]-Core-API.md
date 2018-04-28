@@ -12,9 +12,19 @@ For an active implementation of the core as a lib, can be found [in the lib/ dir
 
 Lastly, the core [currently supports up to MBC5 ROMs](http://gbdev.gg8.se/wiki/articles/Memory_Bank_Controllers). Which should emulate most Gameboy games.
 
-# Table Of Contents
+# Table of Contents
 
-
+* [Getting Started](#getting-started)
+* [Complete API](#complete-api)
+  * [Functions](#functions)
+    * [config](#config)
+    * [executeFrame](#executeframe)
+    * [getNumberOfSamplesInAudioBuffer](#getnumberofsamplesinaudiobuffer)
+    * [clearAudioBuffer](#clearaudiobuffer)
+    * [setJoypadState](#setjoypadstate)
+    * [saveState](#savestate)
+    * [loadState](#loadstate)
+  * [Memory Constants](#memory-constants)
 
 # Getting Started
 
