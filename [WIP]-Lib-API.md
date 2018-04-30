@@ -2,6 +2,27 @@
 
 This is the API Design for the WasmBoy lib. Meaning, if you are making an app in Javascript in something like React, a hybrid app in something like Ionic, or even a headless Node app, this is what you would want to use. This offers an easy to use API to get playing gameboy games in the browser, without having to handle running and outputting the game from the core yourself.
 
+# Table of Contents
+
+* [Getting Started](#getting-started)
+* [Complete API](#complete-api)
+  * [Functions](#functions)
+  * [config](#config)
+  * [loadROM](#loadrom)
+  * [play](#play)
+  * [pause](#pause)
+  * [saveState](#savestate)
+  * [getSaveStates](#getsavestates)
+  * [loadState](#loadstate)
+  * [enableDefaultJoypad](#enabledefaultjoypad)
+  * [disableDefaultJoypad](#disabledefaultjoypad)
+  * [setJoypadState](#setjoypadstate)
+  * [addTouchInput](#addtouchinput)
+* [Object Schema](#object-schema)
+  * [WasmBoyOptions](#wasmboyoptions)
+  * [Save State](#save-state)
+  * [Joypad State](#joypad-state)
+
 # Getting Started
 
 First, you will need to install the WasmBoy into your project.
