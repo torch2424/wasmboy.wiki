@@ -41,7 +41,7 @@ Now that we have the wasmboy Object, let's take a step back and understand some 
 
 1. The `WasmBoy` object is a **singleton**. Meaning, that it returns a single, and the same, instance of WasmBoy across your application.
 
-2. The lib is promise based, meaning every function in the lib will return a promise. This allows freedom for us to add asynchronous code where we can without worrying about breaking things in the future, and this makes it more consistent for our end-users :smile:.
+2. The lib is promise based, meaning almost every function in the lib will return a promise. This allows freedom for us to add asynchronous code where we can without worrying about breaking things in the future, and this makes it more consistent for our end-users :smile:.
 
  Next, we need to configure the WasmBoy object. To configure the WasmBoy Object, you must run the function `configure` with the WasmBoyOptions Object, and an output canvas element. The `WasmBoyOptions` object is covered in more detail in the "Complete API", where it describes each option, and it's effects (The callbacks allow for especially cool things). Here is an example using the some default settings for running on mobile:
 
@@ -184,7 +184,7 @@ This documents the complete lib API. This is useful for direct reference, and wh
 
 ## Functions
 
-**NOTE:** All functions return a Promise for API consistency.
+**NOTE:** Almost all functions return a Promise for API consistency.
 
 ### config
 
