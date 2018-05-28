@@ -198,15 +198,23 @@ This function configures WasmBoy to the passed WasmBoyOptions, and sets WasmBoy'
 
 ### loadROM
 
-`.loadROM(myROM)`
+`.loadROM(myROM, loadOptions)`
 
-Parameters: One of the following object types:
+Parameters: 
+
+`myROM` is one of the following object types:
 
 1. URL that we can use [fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) to download the file.
 
 2. A [file](https://developer.mozilla.org/en-US/docs/Web/API/File) object from something like an [input of type="file"](https://developer.mozilla.org/en-US/docs/Web/API/File/Using_files_from_web_applications).
 
 3. A [Uint8Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array) of the bytes that make up the ROM.
+
+`loadOptions` is an object that may have the following keys:
+
+* `headers` - any headers you want to pass with the `fetch` GET request.
+
+* `fileName` - an explicit file name to be used when determining the file type. This is useful when you have links that are not directly to the file, or do not contain a file extension.
 
 Returns: Promise
 
