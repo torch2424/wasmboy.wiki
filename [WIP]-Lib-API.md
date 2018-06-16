@@ -18,6 +18,7 @@ This is the API Design for the WasmBoy lib. Meaning, if you are making an app in
     * [disableDefaultJoypad](#disabledefaultjoypad)
     * [setJoypadState](#setjoypadstate)
     * [addTouchInput](#addtouchinput)
+    * [removeTouchInput](#removetouchinput)
 * [Object Schema](#object-schema)
   * [WasmBoyOptions](#wasmboyoptions)
   * [Save State](#save-state)
@@ -303,6 +304,16 @@ This instantly sets the Joypad State for WasmBoy. **NOTE:** This should only be 
 ### addTouchInput
 
 `.addTouchInput(svgElement)`
+
+Parameters: [SVG Element](https://developer.mozilla.org/en-US/docs/Web/API/SVGElement)
+
+Returns: Promise
+
+This simply calls the equivalent function in [responsive-gamepad](https://www.npmjs.com/package/responsive-gamepad). Please see the documentation there, or the usage in the debugger / demo.
+
+### removeTouchInput
+
+`.removeTouchInput(svgElement)`
 
 Parameters: [SVG Element](https://developer.mozilla.org/en-US/docs/Web/API/SVGElement)
 
