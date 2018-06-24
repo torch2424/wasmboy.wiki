@@ -382,7 +382,7 @@ const updateGraphicsCallback = (imageDataArray) => {
 }
 ```
 
-* `updateAudioCallback` <function> - A function called right before connecting our [AudioBufferSourceNode](https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode) to the [AudioContext Destination](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/destination). For some examples of this process, please see this [Web Audio guide on MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API). The function passed into this option, takes in an [AudioContext](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext) and a AudioBufferSourceNode, and can edit the Audio Source Node in place. Any modifications made to the Audio Source Node will be persisted. For instance, if we just wanted to return the exact same AudioBufferSourceNode we were passed in, it would be:
+* `updateAudioCallback` <function> - A function called right before connecting our [AudioBufferSourceNode](https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode) to the [AudioContext Destination](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/destination). For some examples of this process, please see this [Web Audio guide on MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API). The function passed into this option, takes in an [AudioContext](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext) and a AudioBufferSourceNode, and can edit the Audio Source Node in place. Any modifications made to the Audio Source Node will be persisted. However, if you plan to connect more nodes (such as in the lowpass filter example below), you must return the final connecting node in the chain, to allow for it to be the last node to connect to the audio source destination. For an example, if we just wanted to return the exact same AudioBufferSourceNode we were passed in, it would be:
 
 ```javascript
 const updateAudioCallback = (audioContext, audioBufferSourceNode) => {
@@ -390,24 +390,26 @@ const updateAudioCallback = (audioContext, audioBufferSourceNode) => {
 }
 ```
 
-Or if we wanted to add a simple bass boost:
+Or if we wanted to add a simple low pass filter:
 
 ```javascript
 
 // Logic from: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API
+// And: https://developer.mozilla.org/en-US/docs/Web/API/BiquadFilterNode
 
 // Only need to make the filter once, since the WasmBoy is a singleton, and only has a single Audio Context.
-let bassBoost = undefined;
+let lowPassFilter = undefined;
 
 const updateAudioCallback = (audioContext, audioBufferSourceNode) => {
-  if(!bassBoost) {
-    bassBoost = audioContext.createBiquadFilter();
-    bassBoost.type = "lowshelf";
-    bassBoost.frequency.value = 1000;
-    bassBoost.gain.value = 25;
+  if(!lowPassFilter) {
+    lowPassFilter = audioContext.createBiquadFilter();
+    lowPassFilter.type = "lowpass";
+    lowPassFilter.frequency.value = 650;
   }
 
-  audioBufferSourceNode.connect(bassBoost);
+  audioBufferSourceNode.connect(lowPassFilter);
+
+  return lowPassFilter;
 }
 ```
 
