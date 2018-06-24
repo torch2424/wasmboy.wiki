@@ -369,7 +369,7 @@ const WasmBoyOptionsSchema = {
 
 * `FPSCap` <integer> - The maximum number of frames per second that the core will run. This does **NOT** affect how many frames are outputted, but more of the speed at which the emulator runs. For instance, if the `FPSCap` is set to 120, the emulator will run twice as fast.
 
-* `updateGraphicsCallback` <function> - A function called right before passing the canvas element. If this is set, you are responsible for returning the resulting [ImageData Array](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Pixel_manipulation_with_canvas). The function passed into this option, takes in an ImageData Array, and should return an Image Data Array. For instance, if we wanted to invert colors in the resulting frame:
+* `updateGraphicsCallback` <function> - A function called right before passing the canvas element. The function passed into this option, takes in an ImageData Array, and can edit the image data array in place. Any modifications made to the Image Data Array will be persisted. For instance, if we wanted to invert colors in the resulting frame:
 
 ```javascript
 const updateGraphicsCallback = (imageDataArray) => {
@@ -379,12 +379,10 @@ const updateGraphicsCallback = (imageDataArray) => {
     imageDataArray[i + 1] = 255 - imageDataArray[i + 1]; // green
     imageDataArray[i + 2] = 255 - imageDataArray[i + 2]; // blue
   }
-
-  return imageDataArray;
 }
 ```
 
-* `updateAudioCallback` <function> - A function called right before connecting our [AudioBufferSourceNode](https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode) to the [AudioContext Destination](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/destination). If this is set, you are responsible for returning an [AudioNode](https://developer.mozilla.org/en-US/docs/Web/API/AudioNode) to be connected to the AudioContext Destination. For some examples of this process, please see this [Web Audio guide on MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API). The function passed into this option, takes in an [AudioContext](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext) and a AudioBufferSourceNode, and should return an AudioNode. For instance, if we just wanted to return the exact same AudioBufferSourceNode we were passed in, it would be:
+* `updateAudioCallback` <function> - A function called right before connecting our [AudioBufferSourceNode](https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode) to the [AudioContext Destination](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/destination). For some examples of this process, please see this [Web Audio guide on MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API). The function passed into this option, takes in an [AudioContext](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext) and a AudioBufferSourceNode, and can edit the Audio Source Node in place. Any modifications made to the Audio Source Node will be persisted. For instance, if we just wanted to return the exact same AudioBufferSourceNode we were passed in, it would be:
 
 ```javascript
 const updateAudioCallback = (audioContext, audioBufferSourceNode) => {
@@ -410,18 +408,16 @@ const updateAudioCallback = (audioContext, audioBufferSourceNode) => {
   }
 
   audioBufferSourceNode.connect(bassBoost);
-  return bassBoost;
 }
 ```
 
-* `saveStateCallback` <function> - A function called right before saving the Save State Object to the indexedDb. If this is set, you are responsible for returning a Save State object to be saved to indexedDb. Any modifications made to the returned Save State object will be saved to the indexedDb. The function passed into this option, takes in a Save State object, and must return a Save State Object. For example, if you wanted to add screenshots from the canvas element to every Save State object. you could do the following:
+* `saveStateCallback` <function> - A function called right before saving the Save State Object to the indexedDb. The function passed into this option, takes in a Save State object, and can edit the save state object in place. Any modifications made to the Save State object will be persisted. For example, if you wanted to add screenshots from the canvas element to every Save State object. you could do the following:
 
 ```javascript
 const canvasElement = document.querySelector('canvas');
 
 const saveStateCallback = (saveStateObject) => {
 	saveStateObject.screenshotCanvasDataURL = canvasElement.toDataURL();
-	return saveStateObject;
 }
 ```
 
