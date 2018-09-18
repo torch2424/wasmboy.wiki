@@ -1,4 +1,4 @@
-**This is a WIP, the current Core / Lib does not implement this. This is a design doc on the final core that is planned to be implemented.**
+**Last Updated: 9/18/18 Currently WIP, not actual API**
 
 [WasmBoy Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0)
 
