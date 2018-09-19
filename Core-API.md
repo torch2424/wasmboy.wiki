@@ -1,4 +1,4 @@
-**Last Updated: 9/18/18 Currently WIP, not actual API**
+**Last Updated: 9/18/18, Version: 0.1.5**
 
 [WasmBoy Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0)
 
@@ -47,7 +47,7 @@ WebAssembly.instantiate(binary, {}).then((instantiatedWasm) => {
 });
 ```
 
-Now that we have our instantiated wasm, and it's memory, we should load in a game (ROM)! As we said before, we represented our memory as bytes (unsigned, 8 bit), and that is how we should load in the file. The instance exports many constant variables, describing its memory layout. Using `exports.CARTRIDGE_ROM_LOCATION`, we are going to find where we need to load our rom, and fill the designated section of memory. Similar to inserting a cartridge 💾. If you would also like to enabled running the gameboy boot ROM in the next step, follow this same process with your boot rom file, and using `exports.BOOT_ROM_LOCATION`. If you know about Gameboy hardware, you know that the Boot Rom is replaced in memory by the gameboy once the program counter hits '0x100', this is handled for you by the core memory map implementation.
+Now that we have our instantiated wasm, and it's memory, we should load in a game (ROM)! As we said before, we represented our memory as bytes (unsigned, 8 bit), and that is how we should load in the file. The instance exports many constant variables, describing its memory layout. Using `exports.CARTRIDGE_ROM_LOCATION`, we are going to find where we need to load our rom, and fill the designated section of memory. Similar to inserting a cartridge 💾. If you would also like to enabled running the gameboy boot ROM in the next step, follow this same process with your boot rom file, and using `exports.BOOT_ROM_LOCATION`. **Loading from Boot ROM is not yet supported, but is planned to be done**. If you know about Gameboy hardware, you know that the Boot Rom is replaced in memory by the gameboy once the program counter hits '0x100', this is handled for you by the core memory map implementation.
 
 ```javascript
 // Assume we bound the 'instance' variable to this. Meaning this.wasmInstance = instantiatedWasm.instance.
@@ -74,10 +74,13 @@ Next, Preparing the emulator only takes one step, `.config()`. This will configu
 // We are using terenary statements to return our true (1) or false (0) values
 
 // We are going to set enableBootmRom to false, simply because we did not in the previous step of the quick start
-// Enable this if you did place the boot ROM bytes in the BOOT_ROM_LOCATION.
+// Enable this if you did place the boot ROM bytes in the BOOT_ROM_LOCATION, and are on a release that supports Boot ROM loading.
 const enabledBootRom = false;
 
 // Assume all other variables were configured to your liking.
+
+// Please see https://github.com/torch2424/wasmBoy/blob/master/core/core.ts
+// For the most up-to-date reference of the eported config function.
 
 this.wasmInstance.exports.config(
   enableBootRom ? 1 : 0, // If you plan to load a boot rom, and handle unloading it
@@ -135,7 +138,7 @@ setInterval(() => {
 }, 16);
 ```
 
-Now that the core is running, we need to represent its output! We'll start with our graphics, which expands upon the `renderGraphics()` function mentioned above. The core outputs the original gameboy width and height (160x144). Where each pixel is represented in 3 bytes (Red, Green, Blue). This is organized in a 2D array (x, y), but since the memory is 1 dimensional, it represents the 2d array in as a 1d array. For Example, pixel 0,0 is at `exports.FRAME_LOCATION`. pixel 1, 0 is at `exports.FRAME_LOCATION + 3`. pixel 0,1 is at `exports.FRAME_LOCATION + (160 * 3)`. I use the following function to find where each pixel is on the 160x144 map in memory:
+Now that the core is running, we need to represent its output! We'll start with our graphics, which expands upon the `renderGraphics()` function mentioned above. The core outputs the original gameboy width and height (160x144). Where each pixel is represented in 3 bytes (Red, Green, Blue). GB and GBC is represented by RGB colors, in GB mode, each RGB byte will be the same value as it will always be a shade of grey. These RGB values are organized in a 2D array (x, y), but since the memory is 1 dimensional, it represents the 2d array in as a 1d array. For Example, pixel 0,0 is at `exports.FRAME_LOCATION`. pixel 1, 0 is at `exports.FRAME_LOCATION + 3`. pixel 0,1 is at `exports.FRAME_LOCATION + (160 * 3)`. I use the following function to find where each pixel is on the 160x144 map in memory:
 
 ```javascript
 const getRgbPixelStart = (x, y) => {
@@ -167,13 +170,13 @@ this.wasmInstance.exports.setJoypadState(
 );
 ```
 
-You now have a working library for the WasmBoy core! Congrats! Thanks for going on this Journey with me 🙏Lastly, you may want to reset, or load new games! First, clear the memory by writing zeros over the entire WasmBoy memory. And then simply re-do all the steps mentioned in this "Getting Started". 
+You now have a working library for the WasmBoy core! Congrats! Thanks for going on this Journey with me 🙏Lastly, you may want to reset, or load new games! First, clear the memory by writing zeros over the entire WasmBoy memory. And then simply re-do all the steps mentioned in this "Getting Started". See the functions `clearMemory()` and `resetState()` in the [JS Lib WasmBoyMemory implementation](https://github.com/torch2424/wasmBoy/blob/master/lib/memory/memory.js).
 
 **Bonus (Save States):** Save States can be done by calling the function `exports.saveState()`, and then backing up the memory specified by `WASMBOY_STATE_LOCATION` and `WASMBOY_STATE_SIZE`, `GAMEBOY_INTERNAL_MEMORY_LOCATION` and `GAMEBOY_INTERNAL_MEMORY_SIZE`, `CARTRIDGE_RAM_LOCATION` and `CARTRIDGE_RAM_SIZE`, and `GBC_PALETTE_LOCATION` and `GBC_PALETTE_SIZE`. Loading the state is done by instantiating the module, loading the game, configuring, and then loading these sections of memory back into the emulator, calling, `exports.loadState()` and continuing as usual. Save States are per ROM. I identify ROMs using the [cartridge header](http://gbdev.gg8.se/wiki/articles/The_Cartridge_Header), though doing something like making SHA1 hashes of the rom would also work. See the [memory.js of the lib](https://github.com/torch2424/wasmBoy/blob/master/lib/memory/memory.js) for a save state implementation in JS.
 
 # Complete API
 
-This represents the complete API for the core, and includes all the individual public facing exports.
+This represents the complete API for the core, and includes all the individual public facing exports. This does not include information about the exposed Debugging functions or legacy naming aliases that the core exposes. Please see the [exports index](https://github.com/torch2424/wasmBoy/blob/master/core/index.ts) for all exported values from the wasm module.
 
 ## Functions
 
@@ -196,6 +199,14 @@ config(
 ```
 
 This function takes in i32 as booleans, where 1 represents true, 0 represents false. This will configure the core to the passed in configuration, and reset the emulator state. This should be used when initially using the core, when something in the configuration should change, or when you need to reset the emulator. In the case of resetting, we suggest passing in the previous configuration, or else the configuration will be cleared back to the default. **This function must be called before using the core**.
+
+### hasCoreStarted
+
+```
+hasCoreStarted(): boolean
+```
+
+Returns if the core has been started. This is useful for finding if the loaded ROM has ever been played or not.
 
 ### executeFrame
 
@@ -259,7 +270,7 @@ This function loads the state written to `WASMBOY_STATE_LOCATION` to set the int
 
 ## Memory Constants
 
-These are the constants that represent the size and location of every partition of memory in the [WasmBoy Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0). Each exported memory map constant has a size and a location. And each exported memory map constants will be represented by `MEMORY_MAP_CONSTANT_NAME_X`. Where `MEMORY_MAP_CONSTANT_NAME_` is the name of the constant described below, and `X` represents the text `LOCATION` and `SIZE`, to return each respectively. For example, at this time or writing, the cartridge RAM is located at `0x0CFC00`, and has a size of `8MB` (`0x800000`). Therefore this is represented below by `CARTRIDGE_ROM_X`, where `CARTRIDGE_ROM_LOCATION` would return `0x0CFC00`, and `CARTRIDGE_ROM_SIZE` would return `0x800000`.
+These are the constants that represent the size and location of every partition of memory in the [WasmBoy Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0). Each exported memory map constant has a size and a location. And each exported memory map constants will be represented by `MEMORY_MAP_CONSTANT_NAME_X`. Where `MEMORY_MAP_CONSTANT_NAME_` is the name of the constant described below, and `X` represents the text `LOCATION` and `SIZE`, to return each respectively. For example, at this time or writing, the cartridge RAM is located at `0x0CFC00`, and has a size of `8MB` (`0x800000`). Therefore this is represented below by `CARTRIDGE_ROM_X`, where `CARTRIDGE_ROM_LOCATION` would return `0x0CFC00`, and `CARTRIDGE_ROM_SIZE` would return `0x800000`. See the [exports index](https://github.com/torch2424/wasmBoy/blob/master/core/index.ts) for all exported values from the wasm module.
 
 * `WASMBOY_MEMORY_X` - The size and location of the entire WasmBoy memory map (location will most likely always be 0x0).
 
