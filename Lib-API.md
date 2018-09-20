@@ -1,6 +1,8 @@
-**Last Updated: 9/18/18 Currently WIP, not actual API**
+**Last Updated: 9/18/18 Version: 0.1.5**
 
 This is the API Design for the WasmBoy lib. Meaning, if you are making an app in Javascript in something like React, a hybrid app in something like Ionic, or even a headless Node app, this is what you would want to use. This offers an easy to use API to get playing gameboy games in the browser, without having to handle running and outputting the game from the core yourself.
+
+Currently, a good point of reference as a completed JS app using WasmBoy is [VaporBoy](https://github.com/torch2424/vaporBoy).
 
 # Table of Contents
 
@@ -8,10 +10,19 @@ This is the API Design for the WasmBoy lib. Meaning, if you are making an app in
 * [Complete API](#complete-api)
   * [Functions](#functions)
     * [config](#config)
+    * [getConfig](#getconfig)
+    * [setCanvas](#setcanvas)
+    * [getCanvas](#getcanvas)
     * [loadROM](#loadrom)
     * [play](#play)
     * [pause](#pause)
+    * [reset](#reset)
+    * [isPlaying](#isplaying)
+    * [isPaused](#ispaused)
+    * [isReady](#isready)
+    * [isLoadedAndStarted](#isloadedandstarted)
     * [saveState](#savestate)
+    * [getFPS](#getfps)
     * [getSaveStates](#getsavestates)
     * [loadState](#loadstate)
     * [enableDefaultJoypad](#enabledefaultjoypad)
@@ -44,7 +55,7 @@ Now that we have the wasmboy Object, let's take a step back and understand some 
 
 2. The lib is promise based, meaning almost every function in the lib will return a promise. This allows freedom for us to add asynchronous code where we can without worrying about breaking things in the future, and this makes it more consistent for our end-users :smile:.
 
- Next, we need to configure the WasmBoy object. To configure the WasmBoy Object, you must run the function `configure` with the WasmBoyOptions Object, and an output canvas element. The `WasmBoyOptions` object is covered in more detail in the "Complete API", where it describes each option, and it's effects (The callbacks allow for especially cool things). Here is an example using the some default settings for running on mobile:
+ Next, we need to configure the WasmBoy object. To configure the WasmBoy Object, you must run the function `config` with the WasmBoyOptions Object, and an output canvas element. The `WasmBoyOptions` object is covered in more detail in the "Complete API", where it describes each option, and it's effects (The callbacks allow for especially cool things). Here is an example using the some default settings for running on mobile:
 
 ```javascript
 
@@ -69,7 +80,7 @@ const WasmBoyOptions = {
   saveStateCallback: false
 }
 
-WasmBoy.configure(WasmBoyOptions, canvasElement).then(() => {
+WasmBoy.config(WasmBoyOptions, canvasElement).then(() => {
   console.log('WasmBoy is configured!');
   // You may now load games, or use other exported functions of the lib.
 }).catch(() => {
@@ -79,7 +90,7 @@ WasmBoy.configure(WasmBoyOptions, canvasElement).then(() => {
 
 **For the rest of the "Getting Started" guide we will assume WasmBoy was configured, and the following code was run in the .then() block**
 
-Now, we can start loading ROMs into WasmBoy. WasmBoy accepts `.gb`, `.gbc`, and `.zip` files, where in the case of `.zip` files will just use the first found `.gb` or `.gbc` file. To load these file types, we will use the function `.loadROM(myROM)`. Where, `myRom` is either a:
+Now, we can start loading ROMs into WasmBoy. WasmBoy accepts `.gb`, `.gbc`, and `.zip` files, where in the case of `.zip` files will just use the first found `.gb` or `.gbc` file in the extracted zip. To load these file types, we will use the function `.loadROM(myROM)`. Where, `myRom` is either a:
 
 1. URL that we can use [fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) to download the file.
 
@@ -125,7 +136,7 @@ WasmBoy.pause().then(() => {
 
 Now that we can play and pause WasmBoy, the only thing left we would need to do for basic usage, is to allow resetting WasmBoy, with the same or a different game! But this entails multiple paths:
 
-1. *"I want to reconfigure WasmBoy"*. Simply called `.config` again. **But, you will need to run `.loadROM(myROM)`** as well.
+1. *"I want to reconfigure WasmBoy"*. Simply called `.config` again.
 
 2. *"I want to keep the same configuration, but load a different ROM"*. Simply called `.loadROM(myROM)`, with the new ROM.
 
@@ -139,11 +150,11 @@ WasmBoy.reset().then(() => {
 });
 ```
 
-**NOTE:** calling `.reset()` pauses the game. To continue executing, simply call `.play()` in the `.then()` block.
+**NOTE:** calling `.config()` or `.reset()` pauses the game. To continue executing, simply call `.play()` in the `.then()` block.
 
-Rad! We got the game playing, hooray! And you may notice, you can already play it! Even with Controllers! That is because WasmBoy uses the npm package [repsonsive-gamepad](https://www.npmjs.com/package/responsive-gamepad) for an all-in-one implementation of the GameBoy Joypad. However, you may want to add mobile controls, and this can be done with `.addTouchInput()`. Please see the package documentation, or the debugger / demo implementation, on how to do this. However, you may think that the package isn't doing quite what you want it to. If so, you can disable the default Joypad implementation with `.disableDefaultJoypad()`, but if you realize you want it back actually, you can use `.enableDefaultJoypad()`.
+Rad! We got the game playing, hooray! And you may notice, you can already play it! Even with Controllers! That is because WasmBoy uses the npm package [repsonsive-gamepad](https://www.npmjs.com/package/responsive-gamepad) for an all-in-one implementation of the GameBoy Joypad. However, you may want to add mobile controls, and this can be done with `.addTouchInput()`. Please see the package documentation, or the debugger / demo implementation, on how to do this. However, you may think that the package isn't doing quite what you want it to. If so, you can disable the default Joypad implementation with `.disableDefaultJoypad()`, but if you realize you want it back actually, you can use `.enableDefaultJoypad()`. Also, be sure you view the correct documentation for the [repsonsive-gamepad release](https://www.npmjs.com/package/responsive-gamepad/releases) that is being used by your [wasmboy release](https://github.com/torch2424/wasmBoy/releases). 
 
-Finally, the last thing that you may want to do is, *allow in-game saves, and save and load states*. WasmBoy uses [indexedDb to allow for offline browser storage](https://developers.google.com/web/fundamentals/instant-and-offline/web-storage/offline-for-pwa), and [localStorage to catch when the browser is closing](https://bugs.chromium.org/p/chromium/issues/detail?id=144862). Though, WasmBoy currently cannot [always catch when mobile browsers are unloading](https://github.com/torch2424/wasmBoy/issues/91), thus a solution is in the works for this, and for now, suggest mobile users save state often. Also, WasmBoy handles determining which ROM represents each individual gameboy game.
+Finally, the last thing that you may want to do is, *allow in-game saves, and save and load states*. WasmBoy uses [indexedDb to allow for offline browser storage](https://developers.google.com/web/fundamentals/instant-and-offline/web-storage/offline-for-pwa), and [localStorage to catch when the browser is closing](https://bugs.chromium.org/p/chromium/issues/detail?id=144862). Also, WasmBoy handles determining which ROM represents each individual gameboy game.
 
 So now we know how it works under the hood, how do we implement this? Well, *for in-game saves, WasmBoy will automatically handle backing up the Cartridge RAM for you, thus this works out-of-the-box*. However, Save states require the function `.saveState()`. Please note, `.saveState()` will pause the game, thus `.play()` would need to be called in the `.then()` block to continue execution.
 
@@ -181,7 +192,7 @@ And that's it! You now have a fully functional implementation of WasmBoy! Pat yo
 
 # Complete API
 
-This documents the complete lib API. This is useful for direct reference, and what responses to expect from the lib.
+This documents the complete lib API. This is useful for direct reference, and what responses to expect from the lib. Please not, debugging API functions is not documented, though they are available to be used. Please see the [WasmBoy index](https://github.com/torch2424/wasmBoy/blob/master/lib/index.js) for all available API functions.
 
 ## Functions
 
@@ -196,6 +207,36 @@ Parameters: JS Object (WasmBoyOptions Schema), [Canvas Element](https://develope
 Returns: Promise
 
 This function configures WasmBoy to the passed WasmBoyOptions, and sets WasmBoy's Graphical output target to the passed Canvas element. If WasmBoy is currently running, this will pause WasmBoy, which would then require you to call `.play()` in the corresponding `.then()` block of the promise.
+
+### getConfig
+
+`.getConfig()`
+
+Parameters: None
+
+Returns: Object
+
+This returns the current wasmboy config that is being used by WasmBoy.
+
+### setCanvas
+
+`.setCanvas(canvasElement)`
+
+Parameters: Canvas HTMLElement
+
+Returns: None
+
+This sets the current canvas target that is being used to output frames.
+
+### getCanvas
+
+`.getCanvas()`
+
+Parameters: None
+
+Returns: CanvasHTMLElement
+
+This returns the current Canvas element that is the target for outputting frames.
 
 ### loadROM
 
@@ -241,15 +282,77 @@ Returns: Promise
 
 This pauses execution of a loaded ROM in WasmBoy.
 
+### reset
+
+`.reset()`
+
+Parameters: None
+
+Returns: None
+
+This resets the currently running rom to the initial state. Similar to if you turned off the gameboy, and turned it back on.
+
+
+### isPlaying
+
+`isPlaying()`
+
+Parameters: None
+
+Returns: Boolean
+
+This returns if WasmBoy is currently playing a ROM.
+
+### isPaused
+
+`isPaused()`
+
+Parameters: None
+
+Returns: Boolean
+
+This returns if WasmBoy is not currently playing a ROM.
+
+### isReady
+
+`isReady()`
+
+Parameters: None
+
+Returns: Boolean
+
+This returns if WasmBoy is configured and has a ROM loaded, so that `.play()` can be called to play the ROM.
+
+### isLoadedAndStarted
+
+`isLoadedAndStarted()`
+
+Parameters: None
+
+Returns: Boolean
+
+This returns if WasmBoy has had a ROM Loaded, and way played. This is useful for determining if you should allowing saving the state. And showing/hiding elements.
+
+
 ### saveState
 
 `.saveState()`
 
 Parameters: None
 
-Returns: Promise
+Returns: Promise (resolves saveState)
 
-This saves the current state of the executing ROM in WasmBoy. Save states are saved to [indexedDb to allow for offline browser storage](https://developers.google.com/web/fundamentals/instant-and-offline/web-storage/offline-for-pwa). **Note:** this will also call `.pause()`, therefore to continue execution, `.play()` must be called in the resulting `.then()` block.
+This saves the current state of the executing ROM in WasmBoy. Save states are saved to [indexedDb to allow for offline browser storage](https://developers.google.com/web/fundamentals/instant-and-offline/web-storage/offline-for-pwa). **Note:** this will also call `.pause()`, therefore to continue execution, `.play()` must be called in the resulting `.then()` block. Also, the `.then()` block resolves with the `saveState`.
+
+### getFPS
+
+`.getFPS()`
+
+Parameters: None
+
+Returns: Number
+
+This returns the current frames per second for the running ROM.
 
 ### getSaveStates
 
@@ -303,21 +406,13 @@ This instantly sets the Joypad State for WasmBoy. **NOTE:** This should only be 
 
 ### addTouchInput
 
-`.addTouchInput(svgElement)`
-
-Parameters: [SVG Element](https://developer.mozilla.org/en-US/docs/Web/API/SVGElement)
-
-Returns: Promise
+`.addTouchInput(seeDocumentation)`
 
 This simply calls the equivalent function in [responsive-gamepad](https://www.npmjs.com/package/responsive-gamepad). Please see the documentation there, or the usage in the debugger / demo.
 
 ### removeTouchInput
 
-`.removeTouchInput(svgElement)`
-
-Parameters: [SVG Element](https://developer.mozilla.org/en-US/docs/Web/API/SVGElement)
-
-Returns: Promise
+`.removeTouchInput(seeDocumentation)`
 
 This simply calls the equivalent function in [responsive-gamepad](https://www.npmjs.com/package/responsive-gamepad). Please see the documentation there, or the usage in the debugger / demo.
 
@@ -341,7 +436,11 @@ const WasmBoyOptionsSchema = {
 	gameboyFPSCap: 60,
   updateGraphicsCallback: false,
   updateAudioCallback: false,
-  saveStateCallback: false
+  saveStateCallback: false,
+  onReady: false,
+  onPlay: false,
+  onPause: false,
+  onLoadedAndStarted: false
 }
 ```
 
@@ -422,6 +521,14 @@ const saveStateCallback = (saveStateObject) => {
 	saveStateObject.screenshotCanvasDataURL = canvasElement.toDataURL();
 }
 ```
+
+* `onReady` <function> - Callback called whenever WasmBoy enters the ready state. See: `WasmBoy.isReady()`.
+
+* `onPlay` <function> - Callback called whenever WasmBoy enters the playing state. See: `WasmBoy.isPlaying()`.
+
+* `onPause` <function> - Callback called whenever WasmBoy enters the paused state. See: `WasmBoy.isPaused()`.
+
+* `onLoadedAndStarted` <function> - Callback called whenever WasmBoy enters the loadedAndStarted state. See: `WasmBoy.isLoadedAndStarted()`.
 
 ### Save State
 

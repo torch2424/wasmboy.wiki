@@ -16,6 +16,7 @@ Lastly, the core [currently supports up to MBC5 ROMs](http://gbdev.gg8.se/wiki/a
 * [Complete API](#complete-api)
   * [Functions](#functions)
     * [config](#config)
+    * [hasCoreStarted](#hascorestarted)
     * [executeFrame](#executeframe)
     * [getNumberOfSamplesInAudioBuffer](#getnumberofsamplesinaudiobuffer)
     * [clearAudioBuffer](#clearaudiobuffer)
