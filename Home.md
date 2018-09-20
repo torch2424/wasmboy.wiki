@@ -1,4 +1,14 @@
-Welcome to the wasmBoy wiki!
+# Welcome to the wasmBoy wiki!
 
-This is a WIP, the core and lib API are just placeholder, and is currently being written and reviewed before finally implementing during our 0.1 version release 
+![WasmBoy Logo](https://files.aaronthedev.com/$/w76r2)
+
+Please see the sidebar for the Documentation on the project.
+
+### Lib
+
+The lib represents the `npm` installable JS library. You want to refer here for building something like an React app using `WasmBoy`. For example, see [VaporBoy](https://github.com/torch2424/vaporBoy).
+
+### Core
+
+The core represents the wasm module, and the core emulation of the gameboy. You want to refer here for building your own lib, or project that uses the wasm module directly to emulate gameboy games. For example, see [wasmboy-rs](https://github.com/CryZe/wasmboy-rs).
 
