@@ -4,6 +4,8 @@
 
 Please see the sidebar for the Documentation on the project.
 
+**Project is still < 1.0.0. Most games are playable, but the emulator is still not very accurate. Expect bugs.**
+
 ### Lib
 
 The lib represents the `npm` installable JS library. You want to refer here for building something like an React app using `WasmBoy`. For example, see [VaporBoy](https://github.com/torch2424/vaporBoy).
