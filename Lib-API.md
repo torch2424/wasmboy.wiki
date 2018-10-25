@@ -31,6 +31,7 @@ Currently, a good point of reference as a completed JS app using WasmBoy is [Vap
     * [setJoypadState](#setjoypadstate)
     * [addTouchInput](#addtouchinput)
     * [removeTouchInput](#removetouchinput)
+    * [resumeAudioContext](#resumeAudioContext)
 * [Object Schema](#object-schema)
   * [WasmBoyOptions](#wasmboyoptions)
   * [Save State](#save-state)
@@ -427,6 +428,10 @@ This simply calls the equivalent function in [responsive-gamepad](https://www.np
 `.removeTouchInput(seeDocumentation)`
 
 This simply calls the equivalent function in [responsive-gamepad](https://www.npmjs.com/package/responsive-gamepad). Please see the documentation there, or the usage in the debugger / demo.
+
+### resumeAudioContext
+
+This simple calls `audioContext.resume`. This can be used to fix any autoplay audio issues, where the audio context gets stuck as 'suspended'. [See this Chrome Blog Post](https://developers.google.com/web/updates/2017/09/autoplay-policy-changes) for more context
 
 # Object Schema
 
