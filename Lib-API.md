@@ -582,7 +582,7 @@ This names are pretty self-explanatory, and represents the buttons on the Gamebo
 
 # Accessing Core API Functions
 
-As referenced in the [Complete API](#complete-api) introduction. There are debugging functions that are availble to be used. **However, proceed with caution, debugging API functions may change among feature versions, only the public api will be considered breaking changes.** But, here is a quick example of using a function from the [Core API](https://github.com/torch2424/wasmBoy/wiki/Core-API) within the JS Lib directly. Also note that, all of these mentioned functions below will return a promise, since it sends messages to the wasm module within a web worker. Let's say we want to run `setJoypadState` from the core. We could do the following:
+As referenced in the [Complete API](#complete-api) introduction. There are debugging functions that are available to be used. **However, proceed with caution, debugging API functions may change among feature versions, only the public api will be considered breaking changes.** These debugging functions are extremely handy for running within a Node environment, for things like a headless TAS, or audio recording. But, here is a quick example of using a function from the [Core API](https://github.com/torch2424/wasmBoy/wiki/Core-API) within the JS Lib directly. Also note that, all of these mentioned functions below will return a promise, since it sends messages to the wasm module within a web worker. Let's say we want to run `setJoypadState` from the core. We could do the following:
 
 ```
 // Assume within async function
