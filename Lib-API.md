@@ -1,4 +1,4 @@
-**Last Updated: 9/18/18 Version: 0.1.5**
+**Last Updated: 10/25/18 Version: 0.2.0**
 
 This is the API Design for the WasmBoy lib. Meaning, if you are making an app in Javascript in something like React, a hybrid app in something like Ionic, or even a headless Node app, this is what you would want to use. This offers an easy to use API to get playing gameboy games in the browser, without having to handle running and outputting the game from the core yourself.
 
@@ -9,6 +9,7 @@ Currently, a good point of reference as a completed JS app using WasmBoy is [Vap
 * [Getting Started](#getting-started)
 * [Complete API](#complete-api)
   * [Functions](#functions)
+    * [getVersion](#getversion)
     * [config](#config)
     * [getConfig](#getconfig)
     * [setCanvas](#setcanvas)
@@ -34,6 +35,7 @@ Currently, a good point of reference as a completed JS app using WasmBoy is [Vap
   * [WasmBoyOptions](#wasmboyoptions)
   * [Save State](#save-state)
   * [Joypad State](#joypad-state)
+* [Accessing Core API Functions](#accessing-core-api-functions)
 
 # Getting Started
 
@@ -192,11 +194,21 @@ And that's it! You now have a fully functional implementation of WasmBoy! Pat yo
 
 # Complete API
 
-This documents the complete lib API. This is useful for direct reference, and what responses to expect from the lib. Please not, debugging API functions is not documented, though they are available to be used. Please see the [WasmBoy index](https://github.com/torch2424/wasmBoy/blob/master/lib/index.js) for all available API functions.
+This documents the complete lib API. This is useful for direct reference, and what responses to expect from the lib. Please not, debugging API functions (denoted by the _underscore in front of their names) is not documented, though they are available to be used. Please see the [WasmBoy index](https://github.com/torch2424/wasmBoy/blob/master/lib/index.js) for all available API functions. **However, proceed with caution, these may change among feature versions, only the public api will be considered breaking changes.**
 
 ## Functions
 
 **NOTE:** Almost all functions return a Promise for API consistency.
+
+### getVersion
+
+`.getVersion()`
+
+Parameters: None
+
+Returns: number
+
+Gives the version of the currently installed WasmBoy lib.
 
 ### config
 
@@ -416,7 +428,7 @@ This simply calls the equivalent function in [responsive-gamepad](https://www.np
 
 This simply calls the equivalent function in [responsive-gamepad](https://www.npmjs.com/package/responsive-gamepad). Please see the documentation there, or the usage in the debugger / demo.
 
-## Object Schema
+# Object Schema
 
 ### WasmBoyOptions
 
@@ -567,3 +579,28 @@ const WasmBoyJoypadState = {
 ```
 
 This names are pretty self-explanatory, and represents the buttons on the Gameboy. However, it should be known that `false` is means the button is released, `true` means the button is pressed.
+
+# Accessing Core API Functions
+
+As referenced in the [Complete API](#complete-api) introduction. There are debugging functions that are availble to be used. **However, proceed with caution, these may change among feature versions, only the public api will be considered breaking changes.** But, here is a quick example of using a function from the [Core API](https://github.com/torch2424/wasmBoy/wiki/Core-API) within the JS Lib directly. Also note that, all of these mentioned functions below will return a promise, since it sends messages to the wasm module within a web worker. Let's say we want to run `setJoypadState` from the core. We could do the following:
+
+```
+// Assume within async function
+
+const result = await WasmBoy._runWasmExport('setJoypadState', [arrayOfParameters])
+```
+
+Where `'setJoypadState'` is the function key on the core, and the `[arrayOfParameters]` is the parameters to be passed to the function using [.apply](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/apply). Since the project is
+
+Or, let's say we wanted to gain access to the internal Gameboy Memory (0x0000 -> 0xFFFF).
+
+```
+// Assume within async function
+
+const location = await WasmBoy._getWasmConstant('GAMEBOY_INTERNAL_MEMORY_LOCATION');
+const size = await WasmBoy._getWasmConstant('GAMEBOY_INTERNAL_MEMORY_LOCATION');
+
+const memoryUint8Array = await WasmBoy._getWasmMemorySection(location, location + size);
+```
+
+This will essentially [.slice](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/slice) the section of memory from the Wasm Memory. Where, `_getWasmConstant` will return a constant from the core API, and `_getWasmMemorySection` will return any section of memory within the wasm memory. Memory is visualized on the [WasmBoy Memory Map](https://docs.google.com/spreadsheets/d/17xrEzJk5-sCB9J2mMJcVnzhbE-XH_NvczVSQH9OHvRk/edit#gid=0). 
