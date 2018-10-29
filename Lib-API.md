@@ -193,6 +193,8 @@ WasmBoy.loadState(saveStateFromArrayOfSaveStates).then(() => {
 
 And that's it! You now have a fully functional implementation of WasmBoy! Pat yourself on the back, and have a nice day! I suggest reading through the complete API, especially the options section, detailing the callbacks, as they allow experimenting with the emulator itself, and creating new experiences!
 
+P.S See the [resumeAudioContext](#resumeAudioContext) API Function for fixing any audio autoplay issues you may be experiencing.
+
 # Complete API
 
 This documents the complete lib API. This is useful for direct reference, and what responses to expect from the lib. Please not, debugging API functions (denoted by the _underscore in front of their names) is not documented, though they are available to be used. Please see the [WasmBoy index](https://github.com/torch2424/wasmBoy/blob/master/lib/index.js) for all available API functions. **However, proceed with caution, debugging API functions may change among feature versions, only the public api will be considered breaking changes.**
@@ -431,7 +433,9 @@ This simply calls the equivalent function in [responsive-gamepad](https://www.np
 
 ### resumeAudioContext
 
-This simple calls `audioContext.resume`. This can be used to fix any autoplay audio issues, where the audio context gets stuck as 'suspended'. [See this Chrome Blog Post](https://developers.google.com/web/updates/2017/09/autoplay-policy-changes) for more context
+`.resumeAudioContext()`
+
+This creates an audioContext if we don't already have one, and then calls `audioContext.resume`. This can be used to fix any autoplay audio issues, where the audio context gets stuck as 'suspended'. This function should be called to on `onclick` or `element.addEventListener('click', callback)` to allow audio to play. This can be called multiple times with no consequences. [See this Chrome Blog Post](https://developers.google.com/web/updates/2017/09/autoplay-policy-changes) for more context.
 
 # Object Schema
 
