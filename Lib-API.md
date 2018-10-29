@@ -1,4 +1,4 @@
-**Last Updated: 10/25/18 Version: 0.2.0**
+**Last Updated: 10/28/18 Version: 0.2.2**
 
 This is the API Design for the WasmBoy lib. Meaning, if you are making an app in Javascript in something like React, a hybrid app in something like Ionic, or even a headless Node app, this is what you would want to use. This offers an easy to use API to get playing gameboy games in the browser, without having to handle running and outputting the game from the core yourself.
 
